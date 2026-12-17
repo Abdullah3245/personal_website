@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-scene="stack">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b10" />
+    <meta name="robots" content="noindex" />
+    <title>Abdullah Goher · Motion studies</title>
+    <link rel="icon" type="image/svg+xml" href="./ag.svg" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;450;500;550;600&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/>
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 12 8-12 8z"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+      <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+      <symbol id="orbit" viewBox="0 0 24 24">
+        <path d="M9 17c-4.1-.6-7-2.4-7-4.6 0-2.8 4.5-5 10-5s10 2.2 10 5c0 2.3-3.2 4.2-7.6 4.7M6 13.8l3 3.3-3.7 2.1"/>
+      </symbol>
+    </svg>
+    <div class="studio">
+      <header>
+        <img class="mark" src="./ag.svg" alt="Abdullah Goher" width="62" height="36" />
+        <nav aria-label="Profiles">
+          <a href="https://github.com/Abdullah3245" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="https://www.linkedin.com/in/abdullah-goher-801ba227b/" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="resume" href="/files/Abdullah_AI_resume.pdf" target="_blank" rel="noopener">Résumé<svg aria-hidden="true"><use href="#out"/></svg></a>
+        </nav>
+      </header>
+      <main>
+        <div class="intro">
+          <div class="role">
+            <img src="/files/Abdullah_new.jpg" width="40" height="40" alt="" />
+            Software engineer
+          </div>
+          <h1>Abdullah<br /> Goher</h1>
+          <p>At Penn, I work on computer vision for operating rooms. At AeternalLabs, I built tools to test AI models for bias.</p>
+          <div class="actions">
+            <button type="button" class="work" aria-haspopup="dialog">View work<svg aria-hidden="true"><use href="#out"/></svg></button>
+            <a href="mailto:mgoher@engineering.upenn.edu"><svg aria-hidden="true"><use href="#mail"/></svg>Get in touch</a>
+          </div>
+        </div>
+        <figure>
+          <div class="art">
+            <img id="poster" src="./stack.webp" alt="" />
+            <canvas aria-hidden="true"></canvas>
+          </div>
+          <figcaption class="sr" aria-live="polite"></figcaption>
+        </figure>
+      </main>
+      <footer>
+        <div class="picker" role="group" aria-label="Choose a motion study">
+          <button type="button" data-id="stack" aria-pressed="true" aria-keyshortcuts="1">
+            <img src="./stack.webp" alt="" />Stack
+          </button>
+          <button type="button" data-id="loop" aria-pressed="false" aria-keyshortcuts="2">
+            <img src="./loop.webp" alt="" />Loop
+          </button>
+          <button type="button" data-id="current" aria-pressed="false" aria-keyshortcuts="3">
+            <img src="./current.webp" alt="" />Current
+          </button>
+        </div>
+        <div class="controls">
+          <span class="hint"><svg aria-hidden="true"><use href="#orbit"/></svg>Drag to rotate</span>
+          <button type="button" id="motion" aria-label="Pause animation" title="Pause animation">
+            <svg aria-hidden="true"><use href="#pause"/></svg>
+          </button>
+          <button type="button" id="size" aria-label="Enlarge artwork" title="Enlarge artwork">
+            <svg aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+    <dialog aria-labelledby="projects">
+      <form method="dialog">
+        <h2 id="projects">Selected work</h2>
+        <button aria-label="Close projects" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </form>
+      <a href="https://nomad.seas.upenn.edu" target="_blank" rel="noopener">
+        <div>Nomad<p>I built a way for mobility researchers to share datasets and tools at Penn’s CSS Lab.</p></div>
+        <svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <a href="https://github.com/EtienneLee/CIS-5190---Group-55" target="_blank" rel="noopener">
+        <div>News source classification<p>Our team trained a model to distinguish Fox and NBC headlines with 91.75% accuracy.</p></div>
+        <svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <a href="https://github.com/Abdullah3245/Steam_Data_Analysis" target="_blank" rel="noopener">
+        <div>Steam data analysis<p>I analyzed more than 110,000 games to explore what predicts a game’s success.</p></div>
+        <svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
