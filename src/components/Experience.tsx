@@ -1,33 +1,28 @@
-"use client"
-
-import ExperienceGraph from "./ExperienceGraph"
+import { ArrowUpRight } from "lucide-react"
+import { roles, resume } from "../work"
 
 export default function Experience() {
   return (
-    <section
-      className="relative z-10 px-6 md:px-10 lg:px-16 py-24 md:py-32"
-    >
-      <div className="max-w-5xl mx-auto">
-        <header className="mb-12">
-          <p className="micro-label-accent mb-3">§01 / Experience</p>
-          <h2
-            className="text-3xl md:text-5xl font-semibold tracking-tight"
-            style={{ color: "var(--c-fg)", lineHeight: 1.05 }}
-          >
-            A network of roles.
-          </h2>
-          <p
-            className="mt-4 max-w-xl"
-            style={{ color: "hsl(var(--muted-foreground))" }}
-          >
-            Founding engineer at AeternalLabs, computer vision at PennAdapt,
-            research at Penn's CSS Lab, full-stack engineering at CHOP, and
-            teaching the graduate OS course at Penn. Hover any node to explore the role.
-          </p>
-        </header>
-
-        <ExperienceGraph />
+    <section id="experience" tabIndex={-1} className="wrap section split">
+      <div className="experience-title">
+        <h2>Experience</h2>
+        <p>I’m completing my B.S.E. and M.S.E. in Computer and Information Science at the University of Pennsylvania, graduating in May 2027.</p>
+        <a className="story-link" href={resume} target="_blank" rel="noopener">
+          View résumé <ArrowUpRight size={19} />
+        </a>
       </div>
+      <ol className="roles">
+        {roles.map(role => (
+          <li key={role.organization}>
+            <div className="role-head">
+              <h3><a href={role.url} rel="noopener" target="_blank">{role.organization} <ArrowUpRight size={17} /></a></h3>
+              <span>{role.period}</span>
+            </div>
+            <div>{role.role}</div>
+            <p>{role.summary}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }
