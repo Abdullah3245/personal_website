@@ -36,7 +36,8 @@ export async function createField(canvas: HTMLCanvasElement, signal: AbortSignal
   const pointer = new Vector2(10, 10)
   const uniforms = {
     land: { value: land }, pointer: { value: pointer },
-    t: { value: 0 }, phase: { value: 0 }, pixels: { value: 720 },
+    t: { value: 0 }, homeTime: { value: 0 }, phase: { value: 0 }, pixels: { value: 720 },
+    formation: { value: 1 },
   }
   const material = new ShaderMaterial({
     uniforms, vertexShader, fragmentShader, transparent: true,
@@ -54,6 +55,7 @@ export async function createField(canvas: HTMLCanvasElement, signal: AbortSignal
     renderer.dispose()
   }, { once: true })
 
+  let homeStart = 0
   return {
     pointer,
     resize(width: number, height: number, ratio: number) {
@@ -66,7 +68,12 @@ export async function createField(canvas: HTMLCanvasElement, signal: AbortSignal
       camera.fov = 360 / Math.PI * Math.atan(2.51 * height / (9 * Math.min(width, height)))
       camera.updateProjectionMatrix()
     },
-    draw(phase: number, seconds: number, pitch = 0, yaw = 0) {
+    draw(phase: number, seconds: number, pitch = 0, yaw = 0, formation = 1) {
+      // Restart the opening swirl while it is fully hidden by the train.
+      // The other shapes keep their uninterrupted animation clock.
+      if (phase >= 1) homeStart = seconds
+      uniforms.homeTime.value = seconds - homeStart
+      uniforms.formation.value = formation
       uniforms.phase.value = phase
       uniforms.t.value = seconds
       cloud.rotation.set(pitch, yaw, 0)

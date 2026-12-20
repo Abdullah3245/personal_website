@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { Rotate3D, RotateCcw } from "lucide-react"
+import gather from "../scene/gather.webp"
 import vortex from "../scene/pose0.webp"
+import train from "../scene/train.webp"
 import waves from "../scene/pose1.webp"
 import instruments from "../scene/pose2.webp"
 import globe from "../scene/pose3.webp"
 
-const stills = [vortex, waves, instruments, globe]
+const stills = [vortex, train, waves, instruments, globe]
 type Field = Awaited<ReturnType<typeof import("../scene/renderer").createField>>
 
 // Leave a short resting interval at each story. The shape is fully formed
@@ -20,12 +22,20 @@ function phaseAt(stops: number[], y: number) {
   return stops.length - 1
 }
 
-export default function ParticleField({ enabled, blocked }: { enabled: boolean, blocked: boolean }) {
+type FieldProps = { enabled: boolean, blocked: boolean, arrival: number | null }
+
+export default function ParticleField({ enabled, blocked, arrival }: FieldProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [poster, setPoster] = useState(0)
-  const [live, setLive] = useState(false)
+  const [surface, setSurface] = useState<"loading" | "live" | "still">("loading")
+  const live = surface === "live"
+  const initialFrame = surface === "loading" && arrival !== null && poster === 0
   const [rotated, setRotated] = useState(false)
-  const controls = useRef({ enabled, blocked, refresh: () => {}, reset: () => {} })
+  const controls = useRef({ enabled, blocked, arrival, refresh: () => {}, reset: () => {} })
+
+  useEffect(() => {
+    controls.current.arrival = arrival
+  }, [arrival])
 
   useEffect(() => {
     const state = controls.current
@@ -41,12 +51,24 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
     const controller = new AbortController()
     const { signal } = controller
     let field: Field
-    let loading = false, visible = false
+    let loading = false, visible = false, lost = false
     let stops: number[] = []
+    let previousY = scrollY
+    let formation = state.arrival === null ? 1 : 0
     let phase = 0, destination = 0, time = 0, last = 0, raf = 0
     let pitch = 0, yaw = 0, targetPitch = 0, targetYaw = 0
     let pointerX = 10, pointerY = 10
-    const running = () => state.enabled && !state.blocked && visible && !document.hidden
+    let drag: { x: number, y: number, started: boolean } | null = null
+    const running = () => state.enabled && !state.blocked && visible && !document.hidden && !lost
+
+    function draw() {
+      if (formation < 1) {
+        // Scrolling can finish the gathering motion early, never rewind it.
+        const elapsed = state.arrival === null ? 1 : (performance.now() - state.arrival) / 1800
+        formation = Math.max(formation, Math.min(1, elapsed + phase))
+      }
+      field?.draw(phase, time, pitch, yaw, formation)
+    }
 
     function tick(now: number) {
       if (!field || !running()) return
@@ -55,29 +77,38 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
       time += dt
       const ease = 1 - Math.exp(-dt * 13)
       phase += (destination - phase) * (1 - Math.exp(-dt * 18))
+      if (Math.abs(destination - phase) < .0001) phase = destination
       pitch += (targetPitch - pitch) * ease
       yaw += (targetYaw - yaw) * ease
       field.pointer.x += (pointerX - field.pointer.x) * ease
       field.pointer.y += (pointerY - field.pointer.y) * ease
-      field.draw(phase, time, pitch, yaw)
+      draw()
       raf = requestAnimationFrame(tick)
     }
 
     function reset() {
       targetPitch = targetYaw = 0
+      drag = null
       setRotated(false)
     }
 
     function track() {
       const next = phaseAt(stops, scrollY)
-      if (Math.round(next) !== Math.round(destination)) {
+      // A short trip can turn around before it crosses the first midpoint.
+      // Restore the view on re-entering the intro, even in that case.
+      const home = next === 0 && (destination > 0 || (scrollY <= 1 && previousY > 1))
+      previousY = scrollY
+      if (home || Math.round(next) !== Math.round(destination)) {
         reset()
-        if (!field) setPoster(Math.round(next))
-        if (!state.enabled) {
-          phase = Math.round(next)
-          pitch = yaw = 0
-          field?.draw(phase, time)
-        }
+        leave()
+        if (!field || lost) setPoster(Math.round(next))
+      }
+      // Once paused, leave the frame untouched until the reader scrolls.
+      if (!state.enabled && (home || phase !== Math.round(next))) {
+        phase = Math.round(next)
+        pitch = yaw = 0
+        reset()
+        if (!lost) field?.draw(phase, time)
       }
       destination = next
     }
@@ -89,16 +120,15 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
       })
       stops = centers.map(y => y - centers[0])
       track()
-      if (!field || !el.clientWidth || !el.clientHeight) return
+      if (!field || lost || !el.clientWidth || !el.clientHeight) return
       field.resize(el.clientWidth, el.clientHeight, window.devicePixelRatio)
-      field.draw(phase, time, pitch, yaw)
+      draw()
     }
 
     function fallback() {
       cancelAnimationFrame(raf)
-      field = undefined
       setPoster(Math.round(destination))
-      setLive(false)
+      setSurface("still")
     }
 
     async function start() {
@@ -107,14 +137,16 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
         const { createField } = await import("../scene/renderer")
         if (signal.aborted) return
         field = await createField(el, signal)
-        if (!field || signal.aborted) return
+        if (signal.aborted) return
+        if (!field) return fallback()
         phase = destination
         measure()
-        setLive(true)
+        setSurface("live")
         refresh()
       } catch (error) {
         if (!signal.aborted) {
           console.warn("Using static illustrations", error)
+          field = undefined
           fallback()
         }
       }
@@ -123,6 +155,10 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
     function refresh() {
       cancelAnimationFrame(raf)
       last = 0
+      if (!state.enabled && formation < 1) {
+        formation = 1
+        if (!lost) draw()
+      }
       if (!running()) return
       if (field) {
         phase = destination
@@ -131,18 +167,25 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
     }
 
     function leave() {
+      drag = null
       pointerX = pointerY = 10
       field?.pointer.set(10, 10)
     }
     el.addEventListener("pointerdown", e => {
-      if (running() && e.isPrimary && e.button === 0) el.setPointerCapture(e.pointerId)
+      if (!running() || !e.isPrimary || e.button !== 0) return
+      drag = { x: e.clientX, y: e.clientY, started: e.pointerType !== "touch" }
+      el.setPointerCapture(e.pointerId)
     }, { signal })
     el.addEventListener("pointermove", e => {
       if (!field || !running() || !e.isPrimary) return
       const side = Math.min(el.clientWidth, el.clientHeight)
-      if (el.hasPointerCapture(e.pointerId)) {
-        targetYaw += 4 * e.movementX / side
-        targetPitch = Math.min(1.3, Math.max(-1.3, targetPitch + 4 * e.movementY / side))
+      if (drag && el.hasPointerCapture(e.pointerId)) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+        // Let a vertical touch become a native pan without nudging the scene.
+        if (!drag.started && Math.abs(dx) <= Math.max(6, Math.abs(dy))) return
+        drag = { x: e.clientX, y: e.clientY, started: true }
+        targetYaw += 4 * dx / side
+        targetPitch = Math.min(1.3, Math.max(-1.3, targetPitch + 4 * dy / side))
         setRotated(true)
       }
       const rect = el.getBoundingClientRect()
@@ -150,9 +193,22 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
       pointerY = (rect.height/2 - (e.clientY - rect.top)) * 5 / side
       if (field.pointer.x === 10) field.pointer.set(pointerX, pointerY)
     }, { signal })
+    el.addEventListener("lostpointercapture", () => { drag = null }, { signal })
     el.addEventListener("pointerleave", leave, { signal })
     el.addEventListener("pointercancel", leave, { signal })
-    el.addEventListener("webglcontextlost", fallback, { signal })
+    el.addEventListener("webglcontextlost", () => {
+      lost = true
+      fallback()
+    }, { signal })
+    // Three restores its GPU resources in its own listener on this event.
+    el.addEventListener("webglcontextrestored", () => requestAnimationFrame(() => {
+      if (signal.aborted || !field) return
+      lost = false
+      phase = state.enabled ? destination : Math.round(destination)
+      measure()
+      setSurface("live")
+      refresh()
+    }), { signal })
     document.addEventListener("visibilitychange", refresh, { signal })
     window.addEventListener("scroll", track, { signal, passive: true })
     const resize = new ResizeObserver(measure)
@@ -160,6 +216,7 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
     chapters.forEach(chapter => resize.observe(chapter))
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
+      if (visible) measure()
       refresh()
     })
     intersection.observe(el)
@@ -179,7 +236,7 @@ export default function ParticleField({ enabled, blocked }: { enabled: boolean, 
     <div className="pin">
       <div className="wrap stage">
         <div className="art">
-          {!live && <img alt="" src={stills[poster]} fetchPriority="high" />}
+          {!live && <img alt="" src={initialFrame ? gather : stills[poster]} fetchPriority="high" />}
           <canvas ref={canvas} className={live && enabled ? "interactive" : ""} aria-hidden="true" />
         </div>
         {live && enabled && (rotated ?

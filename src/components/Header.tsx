@@ -4,30 +4,46 @@ import mark from "../../motion/ag.svg"
 import { resume } from "../work"
 
 const links = [
-  ["work", "Work"], ["experience", "Experience"], ["projects", "Projects"],
+  ["experience", "Experience"], ["projects", "Projects"],
   ["skills", "Skills"], ["contact", "Contact"],
 ]
 
 export default function Header({ enabled, toggle }: { enabled: boolean, toggle: () => void }) {
   const [open, setOpen] = useState(false)
+  const [raised, setRaised] = useState(false)
   const [active, setActive] = useState("")
   const menu = useRef<HTMLButtonElement>(null)
   const bar = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    const targets = links.map(([id]) => document.getElementById(id)!)
+    const targets = links.map(([id]) => document.getElementById(id)!).reverse()
+    let positions: { id: string, top: number }[] = []
+    let end = 0
     const update = () => {
-      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-      const current = targets.filter(el => el.getBoundingClientRect().top < innerHeight * .34).pop()
-      setActive(bottom ? "contact" : current?.id ?? "")
-      bar.current?.classList.toggle("raised", scrollY > 24)
+      const current = positions.find(p => scrollY >= p.top)
+      setActive(scrollY >= end ? "contact" : current?.id ?? "")
+      setRaised(scrollY > 24)
     }
-    update()
+    const measure = () => {
+      // On phones, Experience starts below both the header and the sticky artwork.
+      positions = targets.map(el => {
+        const inset = parseFloat(getComputedStyle(el).scrollMarginTop)
+        const top = el.getBoundingClientRect().top + scrollY - Math.max(inset + 1, innerHeight * .34)
+        return { id: el.id, top }
+      })
+      end = document.documentElement.scrollHeight - innerHeight - 2
+      update()
+    }
+    const resize = new ResizeObserver(measure)
+    resize.observe(document.body)
+    targets.forEach(el => resize.observe(el))
+    measure()
     window.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update)
+    window.addEventListener("resize", measure)
     return () => {
+      resize.disconnect()
       window.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
+      window.removeEventListener("resize", measure)
     }
   }, [])
 
@@ -54,7 +70,7 @@ export default function Header({ enabled, toggle }: { enabled: boolean, toggle: 
 
   const motionLabel = enabled ? "Pause motion" : "Play motion"
   return (
-    <header className={open ? "mast open" : "mast"} ref={bar}>
+    <header className={`mast${open ? " open" : ""}${raised ? " raised" : ""}`} ref={bar}>
       <div className="wrap mast-inner">
         <a className="mark" href="#home" aria-label="Abdullah Goher, home" onClick={() => setOpen(false)}>
           <img src={mark} width="58" height="34" alt="" />

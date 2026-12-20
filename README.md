@@ -1,54 +1,31 @@
-# React + TypeScript + Vite
+# Abdullah Goher’s portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run `npm install` on a fresh checkout, then `npm run dev -- --host 127.0.0.1`. Open the URL Vite prints. Port 5173 is the default.
 
-Currently, two official plugins are available:
+- [Homepage](http://127.0.0.1:5173/) — the name types in as the particles gather. Navigation and scrolling work immediately. Drag the particles to rotate them. On touchscreens, swipe vertically to scroll and horizontally to rotate.
+- [Experience](http://127.0.0.1:5173/#experience) — scroll through AWS + SEPTA and the other roles, or jump to the [full list](http://127.0.0.1:5173/#roles).
+- [Projects](http://127.0.0.1:5173/#projects) — filter the 12 projects and select a row to read the details.
+- [Motion studies](http://127.0.0.1:5173/motion/) — compare the three original prototypes on the development server. The [original audit](motion/AUDIT.md) explains the redesign.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Editing the site
 
-## Expanding the ESLint configuration
+| Change | Source |
+| --- | --- |
+| Case studies, roles, projects, social links and résumé path | [src/work.ts](src/work.ts) |
+| Layout and typography | [Base and navigation](src/index.css), [introduction and case studies](src/showcase.css), [sections and dialogs](src/content.css) |
+| Wheel and section-link smoothing | [useMotion.ts](src/hooks/useMotion.ts) |
+| Name animation | [Hero.tsx](src/components/Hero.tsx) |
+| Scroll positions, touch controls, pause and fallback images | [ParticleField.tsx](src/components/ParticleField.tsx) |
+| Particle geometry and motion | [Three.js renderer](src/scene/renderer.ts) and [vertex shader](src/scene/current.vert) |
+| Sharing metadata | [index.html](index.html), [social image](public/og-image.jpg) and [touch icon](public/apple-touch-icon.png) |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The intro and the four particle chapters each have a `data-pose` element. The shader and stills follow the same order as the page, from the opening swirl through the train, waves, surgical scissors and globe. The globe uses a [Natural Earth land mask](public/land-license.txt). Its arcs are illustrative.
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+## Local checks
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Run `npm run lint`, `npx tsc -p motion` and `npm run build`. Use `npm run preview -- --host 127.0.0.1` to serve the production build from `dist`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
-```
+1. Scroll down to the train and back. Check that the swirl returns to its original orientation after dragging, including after a partial scroll. Pause and resume the animation and check vertical swipes on the canvas.
+2. Open `/#projects` directly. Change the filter, open a project with Enter, and press Escape. Focus should return to that project.
+3. Test the mobile menu and section links. Refresh and use Back to check navigation.
+4. Load the page with reduced motion enabled. The full name and first illustration should appear immediately. The five stills should follow the stories without smooth scrolling or a Three.js download. With WebGL disabled, the same stills should appear and all content should remain accessible.

@@ -1,10 +1,10 @@
 const skills = [
   ["Languages", "Python, TypeScript, JavaScript, Java, C++, C, SQL"],
-  ["Machine learning", "PyTorch, TensorFlow, Hugging Face, LangChain, LangGraph, RAG, fine-tuning, computer vision, NLP"],
-  ["Frontend", "React, Vite, HTML, CSS, Tailwind, Redux, Figma"],
+  ["AI & machine learning", "PyTorch, Hugging Face, LangChain, LangGraph, RAG, structured outputs, fine-tuning, computer vision, NLP"],
+  ["Frontend", "React, Vite, HTML, CSS, Tailwind, Figma"],
   ["Backend", "Node.js, Express, FastAPI, REST APIs, MongoDB, PostgreSQL, SQLAlchemy"],
   ["Data science", "pandas, NumPy, PySpark, scikit-learn, Matplotlib, statistics, feature engineering"],
-  ["Infrastructure & testing", "AWS, Linux, Docker, Git, Cypress, Vitest, pytest"],
+  ["Tools & infrastructure", "AWS (S3, EMR, Bedrock), Docker, Linux, Git, GitHub Actions CI/CD, pytest, Vitest, Cypress, Claude Code, Codex"],
 ]
 
 export default function Skills() {

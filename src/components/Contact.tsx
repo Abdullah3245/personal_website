@@ -25,7 +25,7 @@ export default function Contact() {
     <section className="wrap section contact" id="contact" tabIndex={-1}>
       <div>
         <h2>Get in touch</h2>
-        <p>I’m based in Philadelphia and open to full-time software and AI engineering roles starting June 2027.</p>
+        <p>I’m based in Philadelphia, open to relocating, and looking for full-time software and AI engineering roles starting June 2027.</p>
         <div className="address">
           <a ref={address} href={"mailto:" + email}>{email} <ArrowUpRight size={19} /></a>
           <button type="button" className="round" aria-label="Copy email address" title="Copy email address" onClick={copy}>
