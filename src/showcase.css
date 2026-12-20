@@ -97,7 +97,14 @@ button.drag { pointer-events: auto; color: var(--paper); }
 .byline { color: var(--mint); font-weight: 480; }
 .feature:nth-child(2) .byline { color: #ffc48f; }
 .feature:nth-child(3) .byline { color: #91cbff; }
-.ticks { display: flex; gap: 4px; }
+.byline { align-items: flex-start; line-height: 1.35; }
+.ticks { display: flex; gap: 4px; flex: none; height: 1.35em; align-items: center; }
+/* Role, then organization. Each part carries a dot in its left padding, and the
+   clip hides the dot of whichever part starts a line, so a wrapped byline
+   never begins with one. */
+.post { display: flex; flex-wrap: wrap; margin-left: -1.1em; clip-path: inset(0 0 0 1.1em); }
+.post span { position: relative; padding-left: 1.1em; }
+.post span::before { content: "·"; position: absolute; left: .4em; opacity: .7; }
 .ticks i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .28; }
 .ticks .here { opacity: 1; }
 .feature h2 {

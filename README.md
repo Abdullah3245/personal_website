@@ -4,7 +4,8 @@ Run `npm install` on a fresh checkout, then `npm run dev -- --host 127.0.0.1`. O
 
 - [Homepage](http://127.0.0.1:5173/) — the name types in as the particles gather. Navigation and scrolling work immediately. Drag the particles to rotate them. On touchscreens, swipe vertically to scroll and horizontally to rotate.
 - [Experience](http://127.0.0.1:5173/#experience) — scroll through AWS + SEPTA and the other roles, or jump to the [full list](http://127.0.0.1:5173/#roles).
-- [Projects](http://127.0.0.1:5173/#projects) — filter the 12 projects and select a row to read the details.
+- [Projects](http://127.0.0.1:5173/#projects) — filter the 11 projects and select a row to read the details.
+- [Skills](http://127.0.0.1:5173/#skills) — each group has a particle drawing that gathers the first time it scrolls into view. Move the pointer over a card to push its particles around.
 - [Motion studies](http://127.0.0.1:5173/motion/) — compare the three original prototypes on the development server. The [original audit](motion/AUDIT.md) explains the redesign.
 
 ## Editing the site
@@ -15,6 +16,7 @@ Run `npm install` on a fresh checkout, then `npm run dev -- --host 127.0.0.1`. O
 | Layout and typography | [Base and navigation](src/index.css), [introduction and case studies](src/showcase.css), [sections and dialogs](src/content.css) |
 | Wheel and section-link smoothing | [useMotion.ts](src/hooks/useMotion.ts) |
 | Name animation | [Hero.tsx](src/components/Hero.tsx) |
+| Skill groups and their particle drawings | [Skills.tsx](src/components/Skills.tsx) and [glyphs.ts](src/scene/glyphs.ts), in the same order |
 | Scroll positions, touch controls, pause and fallback images | [ParticleField.tsx](src/components/ParticleField.tsx) |
 | Particle geometry and motion | [Three.js renderer](src/scene/renderer.ts) and [vertex shader](src/scene/current.vert) |
 | Sharing metadata | [index.html](index.html), [social image](public/og-image.jpg) and [touch icon](public/apple-touch-icon.png) |
@@ -29,3 +31,4 @@ Run `npm run lint`, `npx tsc -p motion` and `npm run build`. Use `npm run previe
 2. Open `/#projects` directly. Change the filter, open a project with Enter, and press Escape. Focus should return to that project.
 3. Test the mobile menu and section links. Refresh and use Back to check navigation.
 4. Load the page with reduced motion enabled. The full name and first illustration should appear immediately. The five stills should follow the stories without smooth scrolling or a Three.js download. With WebGL disabled, the same stills should appear and all content should remain accessible.
+5. Scroll to Skills. The six drawings should gather once and react to the pointer. Paused, or with reduced motion, they should appear fully formed and stay still.

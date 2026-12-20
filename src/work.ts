@@ -19,9 +19,9 @@ export type OpenStory = (story: Story) => void
 const bias = {
   title: "Testing AI for bias",
   label: "AeternalLabs",
-  summary: "Would a model make the same decision if only a person’s demographics changed? I built the harness that runs both versions of a prompt across 18+ models from 8 providers and checks whether the decision changes.",
+  summary: "Would a model make the same decision if only a person’s demographics changed? As the founding software engineer, I owned the bias-testing harness end to end and took it from 0\u00a0to\u00a01, into a production-grade platform.",
   paragraphs: [
-    "AI is moving into highly regulated industries like lending and healthcare. As the founding software engineer, I built the bias-testing harness from 0 to 1. It covers ten decision domains and runs on a FastAPI gateway in front of the model providers, a PostgreSQL database that stores every run, and a React front end that I restructured into modules. I worked directly with customers, research scientists and investors to define what “done” meant.",
+    "AI is moving into highly regulated industries like lending and healthcare. The harness runs both versions of a prompt across 18+ models from 8 providers and checks whether the decision changes. It covers ten decision domains and runs on a FastAPI gateway in front of the model providers, a PostgreSQL database that stores every run, and a React front end that I restructured into modules. I worked directly with customers, research scientists and investors to define what “done” meant.",
     "I sped up the ML pipelines at least 2x with a thread pool for parallel requests, asynchronous programming, database indexing and load balancing across servers. Failures are isolated, so one slow provider never stalls a run. I also added unit and integration tests to the CI/CD pipeline, reviewed code and wrote 12+ technical documents.",
   ],
   tools: ["Python", "FastAPI", "PostgreSQL", "React", "JavaScript", "GitHub Actions"],
@@ -53,8 +53,6 @@ const mobility = {
   links: { "Visit NOMAD": "https://nomad.seas.upenn.edu", "CSS Lab": "https://css.seas.upenn.edu/" },
 } satisfies Story
 
-export const featured = [bias, instruments, mobility]
-
 const septa = {
   title: "SEPTA incident assistant", label: "AI & data",
   summary: "I lead a six-person senior design team, mentored by AWS, building an AI assistant that helps SEPTA’s controllers and dispatchers find the right procedure during an incident.",
@@ -67,48 +65,54 @@ const septa = {
 
 export const transit = {
   organization: "AWS + SEPTA", role: "Solutions Architect Engineer",
-  period: "August 2026 – Current",
+  period: "Aug 2026 – Present",
   summary: septa.summary,
   url: "#transit",
 }
 
-export const experienceStories = [
-  { ...septa, label: transit.organization, title: transit.role },
-  ...featured,
-]
+const teaching = {
+  organization: "Penn CIS", role: "Teaching Assistant, Operating Systems",
+  period: "Aug 2026 – Present",
+  summary: "I help run a 200-student operating systems course. I teach recitations, hold weekly office hours, and run check-ins and demos for three C projects: penn-shell, PennFAT and PennOS.",
+  url: "https://www.cis.upenn.edu/~cis5480/",
+}
 
-export const roles = [
-  transit,
-  {
-    organization: "Penn CIS", role: "Teaching Assistant, Operating Systems",
-    period: "Aug 2026 – Present",
-    summary: "I help run a 200-student operating systems course. I teach recitations, hold weekly office hours, and run check-ins and demos for three C projects: penn-shell, PennFAT and PennOS.",
-    url: "https://www.cis.upenn.edu/~cis5480/",
-  },
-  {
-    organization: "AeternalLabs", role: "Founding Software Engineer",
-    period: "May – Sep 2026",
-    summary: "I built the bias-testing harness from 0 to 1 and sped up its ML pipelines at least 2x.",
-    url: bias.links.AeternalLabs,
-  },
-  {
-    organization: "PennAdapt", role: "Machine Learning Engineer",
-    period: "Sep 2024 – Present",
-    summary: "I work with Penn Medicine clinicians to identify and count surgical instruments in real time.",
-    url: instruments.links.PennAdapt,
-  },
-  {
-    organization: "Penn CSS Lab", role: "Lead Software Engineer Intern",
-    period: "May – Dec 2025",
-    summary: "I built the backend of NOMAD, an NSF-funded mobility research platform, and a cited RAG pipeline over hundreds of mobility papers.",
-    url: mobility.links["CSS Lab"],
-  },
-  {
-    organization: "Children’s Hospital of Philadelphia", role: "Full Stack Web Developer",
-    period: "Nov 2024 – Aug 2025",
-    summary: "I built a dashboard and 15+ forms that let clinical researchers design and update experiments themselves.",
-    url: "https://www.research.chop.edu/people/birkan-tunc",
-  },
+const founding = {
+  organization: "AeternalLabs", role: "Founding Software Engineer",
+  period: "May – Sep 2026",
+  summary: "I built the bias-testing harness from 0 to 1 and sped up its ML pipelines at least 2x.",
+  url: bias.links.AeternalLabs,
+}
+
+const vision = {
+  organization: "PennAdapt", role: "Machine Learning Engineer",
+  period: "Sep 2024 – Present",
+  summary: "I work with Penn Medicine clinicians to identify and count surgical instruments in real time.",
+  url: instruments.links.PennAdapt,
+}
+
+const lab = {
+  organization: "Penn CSS Lab", role: "Lead Software Engineer Intern",
+  period: "May – Dec 2025",
+  summary: "I built the backend of NOMAD, an NSF-funded mobility research platform, and a cited RAG pipeline over hundreds of mobility papers.",
+  url: mobility.links["CSS Lab"],
+}
+
+const hospital = {
+  organization: "Children’s Hospital of Philadelphia", role: "Full Stack Web Developer",
+  period: "Nov 2024 – Aug 2025",
+  summary: "I built a dashboard and 15+ forms that let clinical researchers design and update experiments themselves.",
+  url: "https://www.research.chop.edu/people/birkan-tunc",
+}
+
+export const roles = [transit, teaching, founding, vision, lab, hospital]
+
+// Each particle chapter pairs a case study with the role behind it.
+export const experienceStories = [
+  { ...septa, label: transit.organization, title: transit.role, role: transit },
+  { ...bias, role: founding },
+  { ...instruments, role: vision },
+  { ...mobility, role: lab },
 ]
 
 export const projects: Story[] = [
@@ -120,15 +124,9 @@ export const projects: Story[] = [
     tools: ["C", "Concurrency", "File systems"],
   },
   {
-    title: "Research Swarm", label: "AI & data",
-    summary: "A research system that splits a question into parallel investigations and checks the claims before writing a cited answer.",
-    paragraphs: ["A planner dispatches research branches through LangGraph. A model from a different provider reviews key claims to catch mistakes that agents using the same model might share. The system works with Claude, GPT, Gemini, Perplexity and local Ollama models."],
-    tools: ["Python", "LangGraph", "LangChain", "FastAPI"],
-  },
-  {
     title: "AI knowledge base", label: "AI & data",
     summary: "A personal knowledge base of 700+ cross-linked pages that Claude agents write and maintain while I curate the sources and ask the questions.",
-    paragraphs: ["A schema file defines three workflows. Ingest reads a new source and updates every page it touches. Query answers a question with citations back to the pages. Lint checks for contradictions, stale claims and broken links. The pages are plain Markdown in Obsidian, and Research Swarm reports feed back into it."],
+    paragraphs: ["A schema file defines three workflows. Ingest reads a new source and updates every page it touches. Query answers a question with citations back to the pages. Lint checks for contradictions, stale claims and broken links. The pages are plain Markdown in Obsidian."],
     tools: ["Claude", "Obsidian", "MCP", "Markdown"],
   },
   {

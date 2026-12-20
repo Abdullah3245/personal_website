@@ -42,7 +42,7 @@ export default function App() {
         </div>
         <Experience enabled={motion.enabled && !story} />
         <Projects onOpen={setStory} />
-        <Skills />
+        <Skills enabled={motion.enabled && !story} />
         <Contact />
       </main>
       <Footer />

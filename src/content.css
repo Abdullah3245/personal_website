@@ -86,18 +86,50 @@
   transition: transform .25s;
 }
 .project-list svg { color: var(--body); transition: transform .25s; }
+/* Each group carries a small particle drawing. Its canvas spills into the
+   card's padding so a nudged particle has room to drift back. */
 #skills dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3rem 6%;
+  gap: clamp(.9rem, 1.5vw, 1.6rem);
   margin-top: clamp(2rem, 4.8vw, 5rem);
 }
-#skills dt {
-  font-size: clamp(1.08rem, 1.4vw, 1.6rem);
-  margin-bottom: .72rem;
-  font-weight: 490;
+.skill {
+  --pad: clamp(1.35rem, 2.2vw, 2.3rem);
+  padding: var(--pad);
+  border: 1px solid #ffffff17;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #ffffff0a, #ffffff03 58%);
+  transition: border-color .35s, background-color .35s;
 }
-#skills dd { font-size: clamp(.91rem, 1.12vw, 1.2rem); }
+.skill dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: clamp(1.08rem, 1.4vw, 1.6rem);
+  line-height: 1.2;
+  margin-bottom: clamp(.9rem, 1.3vw, 1.35rem);
+  font-weight: 490;
+  text-wrap: balance;
+}
+.glyph {
+  order: 1;
+  flex: none;
+  position: relative;
+  height: clamp(74px, 7.3vw, 108px);
+  aspect-ratio: 120 / 84;
+  background: radial-gradient(ellipse closest-side, #12303a61, transparent);
+}
+.glyph canvas {
+  position: absolute;
+  inset: calc(var(--pad) * -1);
+  width: calc(100% + var(--pad) * 2);
+  height: calc(100% + var(--pad) * 2);
+  pointer-events: none;
+}
+.skill .tools { margin-top: 0; }
+.skill .tools li { font-size: clamp(.8rem, .95vw, .95rem); color: #d6dce5; line-height: 1.35; }
 
 /* The final monogram echoes the cloud without keeping WebGL active. */
 .contact {
@@ -177,6 +209,7 @@ dialog .lead { color: #e3e8ed; font-size: clamp(1.03rem, 1.36vw, 1.18rem); }
 @media (hover: hover) {
   .role-head a:hover svg, .project-list button:hover svg { color: var(--mint); }
   .filters button:hover { background-color: #ffffff0c; color: var(--paper); }
+  .skill:hover { border-color: #73e7d559; background-color: #73e7d505; }
   .project-list button:hover { color: var(--mint); background-color: #82eccf07; }
   .project-list button:hover span:first-child { transform: translateX(.55em); }
   .project-list button:hover svg { transform: rotate(90deg) translateY(.45rem); }
@@ -203,8 +236,6 @@ dialog .lead { color: #e3e8ed; font-size: clamp(1.03rem, 1.36vw, 1.18rem); }
   .built-with { font-size: .83rem; }
   .category { display: none; }
   .project-list button svg { grid-area: 1 / 2 / 3 / 3; }
-  #skills dl { gap: 1.8rem; }
-  #skills dt { margin-bottom: .38em; }
   .signature { display: none; }
   .contact { padding-block: 5.5rem; }
   .contact h2 { font-size: clamp(2.65rem, 12.7vw, 4rem); }
@@ -222,4 +253,5 @@ dialog .lead { color: #e3e8ed; font-size: clamp(1.03rem, 1.36vw, 1.18rem); }
 }
 @media (max-width: 540px) {
   #skills dl { grid-template-columns: 1fr; }
+  .glyph { height: 64px; }
 }

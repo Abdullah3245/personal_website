@@ -1,14 +1,16 @@
 import { ArrowDownRight, ArrowUp, ArrowUpRight } from "lucide-react"
-import { experienceStories, featured, roles, resume, transit, type OpenStory } from "../work"
+import { experienceStories, roles, resume, transit, type OpenStory } from "../work"
 import RoleIllustration from "./RoleIllustration"
 
-function Byline({ index, label }: { index: number, label: string }) {
+// A chapter whose heading is a case study names the role in front of the
+// organization. Where the heading is the role itself, the organization stands alone.
+function Byline({ index, label, role }: { index: number, label: string, role?: string }) {
   return (
     <div className="byline">
       <span className="ticks" aria-hidden="true">
         {roles.map((role, i) => <i key={role.organization} className={index === i ? "here" : ""} />)}
       </span>
-      {label}
+      {role ? <span className="post"><span>{role}</span><span>{label}</span></span> : label}
     </div>
   )
 }
@@ -21,7 +23,8 @@ export function FeaturedExperience({ onOpen }: { onOpen: OpenStory }) {
         <article className="feature" key={story.label} id={i === 0 ? "transit" : i === 1 ? "work" : undefined}
           tabIndex={-1} style={{ scrollMarginTop: "inherit" }}>
           <div className="chapter" data-pose>
-            <Byline index={i} label={story.label} />
+            <Byline index={i} label={story.role.organization}
+              role={story.role.role === story.title ? undefined : story.role.role} />
             <h2 style={i === 0 ? { fontSize: "clamp(2.2rem, 4.45vw, 5.4rem)" } : undefined}>{story.title}</h2>
             <p>{story.summary}</p>
             <button type="button" className="story-link" onClick={() => onOpen(story)} aria-haspopup="dialog"
@@ -36,9 +39,7 @@ export function FeaturedExperience({ onOpen }: { onOpen: OpenStory }) {
 }
 
 // The other roles have their own illustrations below the particle sequence.
-const remaining = roles.filter(role =>
-  role !== transit && !featured.some(story => Object.values(story.links).includes(role.url))
-)
+const remaining = roles.filter(role => !experienceStories.some(story => story.role === role))
 
 export default function Experience({ enabled }: { enabled: boolean }) {
   return (
