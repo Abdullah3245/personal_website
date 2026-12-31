@@ -4,16 +4,24 @@ import { projects, type Story, type OpenStory } from "../work"
 
 export function StoryDialog({ story, onClose }: { story: Story, onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const pressed = useRef<EventTarget>(null)
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
+    // Focus the window itself, so wheel and arrow keys scroll it right away.
+    dialog.focus({ preventScroll: true })
     return () => dialog.close()
   }, [])
 
   return (
-    <dialog ref={ref} aria-labelledby="story-title" data-lenis-prevent=""
+    <dialog ref={ref} tabIndex={-1} aria-labelledby="story-title" data-lenis-prevent=""
       onClose={event => { if (!event.currentTarget.open) onClose() }}
-      onClick={event => { if (event.target === ref.current) ref.current.close() }}>
+      onPointerDown={event => { pressed.current = event.target }}
+      onClick={event => {
+        // Only a single click that starts and ends on the backdrop closes it.
+        if (event.target === ref.current && pressed.current === ref.current && event.detail < 2) ref.current.close()
+      }}
+      onWheel={event => { if (event.target === ref.current) ref.current.scrollTop += event.deltaY }}>
       <div className="dialog-body">
         <div className="dialog-head">
           <span>{story.label}</span>

@@ -6,8 +6,10 @@ import train from "../scene/train.webp"
 import waves from "../scene/pose1.webp"
 import instruments from "../scene/pose2.webp"
 import globe from "../scene/pose3.webp"
+import mortarboard from "../scene/pose4.webp"
+import heart from "../scene/pose5.webp"
 
-const stills = [vortex, train, waves, instruments, globe]
+const stills = [vortex, train, waves, instruments, globe, mortarboard, heart]
 type Field = Awaited<ReturnType<typeof import("../scene/renderer").createField>>
 
 // Leave a short resting interval at each story. The shape is fully formed

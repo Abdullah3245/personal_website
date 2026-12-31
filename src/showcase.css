@@ -1,4 +1,4 @@
-/* The four chapters share one sticky drawing surface. Only the illustrated
+/* The intro and all six chapters share one sticky drawing surface. Only the illustrated
    region takes pointer input, so scrolling and selecting text stay native. */
 .showcase { display: grid; grid-template-columns: minmax(0, 1fr); }
 .pin {

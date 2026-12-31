@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import Header from "./components/Header"
 import Hero from "./components/Hero"
 import ParticleField from "./components/ParticleField"
-import Experience, { FeaturedExperience } from "./components/Experience"
+import { FeaturedExperience, RoleList } from "./components/Experience"
 import Projects, { StoryDialog } from "./components/Projects"
 import Skills from "./components/Skills"
 import Contact from "./components/Contact"
@@ -40,9 +40,9 @@ export default function App() {
           <Hero arrival={arrival} />
           <FeaturedExperience onOpen={setStory} />
         </div>
-        <Experience enabled={motion.enabled && !story} />
+        <RoleList />
         <Projects onOpen={setStory} />
-        <Skills enabled={motion.enabled && !story} />
+        <Skills enabled={motion.enabled} />
         <Contact />
       </main>
       <Footer />

@@ -45,8 +45,9 @@ button:focus-visible, a:focus-visible {
   outline: 2px solid var(--mint);
   outline-offset: 5px;
 }
-section:focus { outline: 0; }
+[tabindex="-1"]:focus { outline: 0; }
 section[id] { scroll-margin-top: var(--bar); }
+main :is(a, button) { scroll-margin-top: calc(var(--bar) + var(--picture, 0px) + 1rem); }
 ::selection { color: var(--ink); background: var(--mint); }
 
 h1, h2, h3 { font-weight: 540; line-height: 1.05; }
@@ -177,3 +178,4 @@ p, dd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+@media print { .mast, .skip { display: none; } }

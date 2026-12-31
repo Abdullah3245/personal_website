@@ -1,4 +1,4 @@
-// A seed belongs to the same point throughout all five scenes. Positions are in
+// A seed belongs to the same point throughout all seven scenes. Positions are in
 // object space, so perspective, drag and parallax also apply during a morph.
 uniform float phase, t, homeTime, pixels, formation;
 uniform vec2 pointer;
@@ -298,9 +298,157 @@ Point train(vec3 seed) {
   return Point(p + center,color,light,size);
 }
 
+// A graduation cap seen from slightly above: a woven board over an open
+// skullcap, with a gold tassel that swings from the edge.
+Point mortarboard(vec3 seed) {
+  const float HALF = 1.42, TOP = .50;
+  float part = seed.x;
+  float u = seed.y, v = fract(seed.z + 71.*part), w = fract(part*397.);
+  float yaw = .785 + .16*sin(.41*t), tilt = .56 + .05*sin(.53*t);
+  vec3 p, color;
+  float light, size = 1.5 + .6*v;
+  bool under = false;
+  if (part < .56) {
+    // Threads run both ways across the board, with a glint that sweeps over it.
+    float thread = (floor(v*54.)+.5)/54. + .003*(w-.5);
+    vec2 q = 2.*(w < .5 ? vec2(u,thread) : vec2(thread,u)) - 1.;
+    p = vec3(HALF*q.x, TOP, HALF*q.y);
+    float glint = exp(-11.*abs(q.x+q.y-2.9*sin(.55*t)));
+    color = mix(blue, mint, .5+.32*(q.x-q.y)) + .25*glint;
+    light = .25 + .27*glint;
+  } else if (part < .64) {
+    // A bright rim with a little thickness.
+    float e = 4.*u, l = 2.*fract(e)-1.;
+    vec2 q = e < 1. ? vec2(l,1.) : e < 2. ? vec2(l,-1.) : e < 3. ? vec2(1.,l) : vec2(-1.,l);
+    under = v > .6;
+    p = vec3(HALF*q.x, under ? TOP-.09 : TOP, HALF*q.y);
+    color = mix(mint, ice, .5+.5*sin(3.*l+t));
+    light = under ? .24 : .40;
+  } else if (part < .93) {
+    // The skullcap dips toward the front and the back.
+    float a = TAU*u, band = (floor(v*26.)+.5)/26.;
+    float low = -.50 - .13*cos(2.*a);
+    p = vec3(.95*sin(a+.785), mix(TOP-.05,low,band), .95*cos(a+.785));
+    color = mix(mint, blue, .15+.85*band);
+    light = .20 + .17*pow(.5+.5*cos(a*2.-.7*t),4.) + .30*step(.96,band);
+    under = true;
+  } else {
+    // Button, cord, knot and fringe.
+    float q = (part-.93)/.07, a = TAU*v;
+    vec3 hook = vec3(HALF, TOP+.02, .22*HALF);
+    color = mix(gold, vec3(1.,.80,.46), w);
+    size = 1.45;
+    if (q < .09) {
+      float r = .105*sqrt(u);
+      p = vec3(r*cos(a), TOP+.06-2.*r*r, r*sin(a));
+      light = .30;
+    } else if (q < .22) {
+      p = mix(vec3(0.,TOP+.05,0.), hook, u) + .019*vec3(0.,cos(a),sin(a));
+      light = .36;
+    } else {
+      float drop = .72*u, r = .016;
+      light = .32;
+      if (q > .40) {
+        // Strands of the fringe hang straight and fan out a little.
+        drop = .84+.55*u;
+        r = .042+.10*u;
+        a = (floor(v*17.)+.5)/17.*TAU;
+        light = .27*(1.-.45*u);
+      } else if (q > .31) {
+        drop = .71+.13*u;
+        r = .066*sin(3.14159*mix(.14,.86,u));
+        light = .22;
+      }
+      p = vec3(r*cos(a), -drop, r*sin(a));
+      p.xy = rot(.13*sin(1.55*t)*(.6+.4*drop))*p.xy;
+      p.yz = rot(.09*sin(1.21*t))*p.yz;
+      p += hook;
+    }
+  }
+  vec3 center = vec3(0.,.06,0.);
+  if (under) {
+    // The board hides what is behind it, from any angle it is dragged to.
+    vec3 camera = cameraPosition * mat3(modelMatrix) - center;
+    camera.xy = rot(.13)*camera.xy;
+    camera.yz = rot(-tilt)*camera.yz;
+    camera.xz = rot(-yaw)*camera.xz;
+    float hit = (TOP-p.y) / (camera.y-p.y);
+    vec3 at = p + hit*(camera-p);
+    if (hit > .002 && hit < 1. && max(abs(at.x),abs(at.z)) < HALF) light *= .04;
+    // The far wall of the skullcap only shows faintly.
+    else if (part >= .64 && dot(p.xz,camera.xz-p.xz) < 0.) light *= .2;
+  }
+  p.xz = rot(yaw)*p.xz;
+  p.yz = rot(tilt)*p.yz;
+  p.xy = rot(-.13)*p.xy;
+  return Point(p + center, color, light, size);
+}
+
+// One beat of an electrocardiogram, drawn from left to right.
+const vec2 PULSE[16] = vec2[16](
+  vec2(-2.145,-.080), vec2(-.990,-.080), vec2(-.858,.012), vec2(-.726,-.080),
+  vec2(-.389,-.080), vec2(-.271,-.232), vec2(-.106,.554), vec2(.079,-.667),
+  vec2(.238,.072), vec2(.356,-.080), vec2(.647,-.080), vec2(.726,.045),
+  vec2(.812,.085), vec2(.898,.045), vec2(.977,-.080), vec2(2.145,-.080)
+);
+
+// A beating heart of nested outlines, crossed by a gold pulse.
+Point heart(vec3 seed) {
+  float beat = fract(t*.42);
+  vec3 p, color;
+  float light, size;
+  if (seed.z < .12) {
+    // Spread the points evenly along the line, so its steep strokes stay solid.
+    float total = 0.;
+    for (int i = 1; i < 16; i++) total += distance(PULSE[i-1], PULSE[i]);
+    float left = seed.x*total;
+    vec2 q = PULSE[0];
+    for (int i = 1; i < 16; i++) {
+      float span = distance(PULSE[i-1], PULSE[i]);
+      if (left >= 0.) q = mix(PULSE[i-1], PULSE[i], min(1.,left/span));
+      left -= span;
+    }
+    float a = TAU*seed.y;
+    p = vec3(q, .80) + .013*vec3(0.,sin(a),cos(a));
+    float glow = exp(-13.*fract(beat-seed.x));
+    color = gold + glow*vec3(.0,.40,.62);
+    light = (.30+.42*glow) * (1.-smoothstep(1.5,2.12,abs(q.x)));
+    size = 1.5 + 1.5*glow;
+  } else {
+    float f = (seed.z-.12)/.88, w = fract(f*37.);
+    float a = TAU*seed.x, s = sin(a);
+    // Shells close up toward the rim, like contours on a rounded solid.
+    float ring = (floor(sqrt(seed.y)*24.)+.5+.16*(f-.5))/24.;
+    vec2 q = vec2(16.*s*s*s, 13.*cos(a)-5.*cos(2.*a)-2.*cos(3.*a)-cos(4.*a)+2.3)/16.;
+    vec2 slope = vec2(3.*s*s*cos(a), (-13.*s+10.*sin(2.*a)+6.*sin(3.*a)+4.*sin(4.*a))/16.);
+    float side = w < .74 ? 1. : -1.;
+    p = vec3(q*ring*1.66, side*.74*sqrt(max(0.,1.-ring*ring)));
+    float wave = exp(-9.*abs(ring-1.15*fract(beat+.84)));
+    color = mix(blue, mint, clamp(.56+.42*p.y+.12*p.x,0.,1.));
+    color = mix(color, vec3(1.,.72,.40), .62*smoothstep(.7,2.3,p.x+p.y));
+    light = (.21 + .25*pow(ring,6.) + .19*wave) * (side > 0. ? 1. : .3);
+    // Points bunch up at the cleft and the tip, where the outline turns.
+    light *= clamp(length(slope)*1.25,.10,1.);
+    // A dark channel keeps the pulse readable against the shells.
+    float gap = 9.;
+    for (int i = 1; i < 16; i++) {
+      vec2 along = PULSE[i]-PULSE[i-1], from = p.xy-PULSE[i-1];
+      gap = min(gap, length(from-along*clamp(dot(from,along)/dot(along,along),0.,1.)));
+    }
+    light *= .06+.94*smoothstep(.035,.12,gap);
+    size = 1.45 + .75*f + .5*wave;
+    vec2 thump = (beat-vec2(.16,.38))*13.;
+    p *= 1. + dot(vec2(.05,.026), exp(-thump*thump));
+  }
+  p.xz = rot(.30*sin(.47*t))*p.xz;
+  p.yz = rot(.10)*p.yz;
+  p.xy = rot(.05)*p.xy;
+  return Point(p, color, light, size);
+}
+
 void main() {
   vec3 seed = position;
-  int i = int(min(floor(phase),3.));
+  int i = int(min(floor(phase),5.));
   float u = phase-float(i);
   // A short stagger prevents a solid flash when the points cross paths.
   float k = smoothstep(.14*seed.z, .86+.14*seed.z, u);
@@ -310,7 +458,9 @@ void main() {
   else if (i == 0) { a = current(seed); b = train(seed); }
   else if (i == 1) { a = train(seed); b = pair(seed); }
   else if (i == 2) { a = pair(seed); b = shears(seed); }
-  else { a = shears(seed); b = globe(seed); }
+  else if (i == 3) { a = shears(seed); b = globe(seed); }
+  else if (i == 4) { a = globe(seed); b = mortarboard(seed); }
+  else { a = mortarboard(seed); b = heart(seed); }
   vec3 p = mix(a.pos,b.pos,k);
   float flight = 4.*k*(1.-k);
   p += flight*.73*vec3(sin(seed.y*TAU),cos(seed.x*TAU),sin(seed.z*TAU));

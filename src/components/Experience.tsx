@@ -1,20 +1,22 @@
 import { ArrowDownRight, ArrowUp, ArrowUpRight } from "lucide-react"
 import { experienceStories, roles, resume, transit, type OpenStory } from "../work"
-import RoleIllustration from "./RoleIllustration"
 
 // A chapter whose heading is a case study names the role in front of the
-// organization. Where the heading is the role itself, the organization stands alone.
-function Byline({ index, label, role }: { index: number, label: string, role?: string }) {
+// organization. Where the heading is the role itself, the byline skips it.
+function Byline({ index, label, period, role }: { index: number, label: string, period: string, role?: string }) {
   return (
     <div className="byline">
       <span className="ticks" aria-hidden="true">
         {roles.map((role, i) => <i key={role.organization} className={index === i ? "here" : ""} />)}
       </span>
-      {role ? <span className="post"><span>{role}</span><span>{label}</span></span> : label}
+      <span className="post">{role && <span>{role}</span>}<span>{label}</span><span>{period}</span></span>
     </div>
   )
 }
 
+const remaining = roles.filter(role => !experienceStories.some(story => story.role === role))
+
+// Every chapter has a data-pose, in the same order as the particle shapes.
 export function FeaturedExperience({ onOpen }: { onOpen: OpenStory }) {
   return (
     <section id="experience" tabIndex={-1} className="wrap features" aria-label="Experience"
@@ -23,14 +25,23 @@ export function FeaturedExperience({ onOpen }: { onOpen: OpenStory }) {
         <article className="feature" key={story.label} id={i === 0 ? "transit" : i === 1 ? "work" : undefined}
           tabIndex={-1} style={{ scrollMarginTop: "inherit" }}>
           <div className="chapter" data-pose>
-            <Byline index={i} label={story.role.organization}
-              role={story.role.role === story.title ? undefined : story.role.role} />
-            <h2 style={i === 0 ? { fontSize: "clamp(2.2rem, 4.45vw, 5.4rem)" } : undefined}>{story.title}</h2>
+            <Byline index={i} label={story.role.organization} role={story.role.role} period={story.role.period} />
+            <h2>{story.title}</h2>
             <p>{story.summary}</p>
             <button type="button" className="story-link" onClick={() => onOpen(story)} aria-haspopup="dialog"
-              aria-label={"Read the case study for " + story.label}>
+              aria-label={"Read case study for " + story.label}>
               Read case study <ArrowUpRight size={19} />
             </button>
+          </div>
+        </article>
+      ))}
+      {remaining.map((role, i) => (
+        <article className="feature" key={role.organization}>
+          <div className="chapter" data-pose style={{ containerType: "inline-size" }}>
+            <Byline index={experienceStories.length + i} label={role.organization} period={role.period} />
+            <h2 style={{ fontSize: "min(10cqi, 4.75rem)" }}>{role.role}</h2>
+            <p>{role.summary}</p>
+            <a className="story-link" href="#roles">View all roles <ArrowDownRight size={19} /></a>
           </div>
         </article>
       ))}
@@ -38,31 +49,7 @@ export function FeaturedExperience({ onOpen }: { onOpen: OpenStory }) {
   )
 }
 
-// The other roles have their own illustrations below the particle sequence.
-const remaining = roles.filter(role => !experienceStories.some(story => story.role === role))
-
-export default function Experience({ enabled }: { enabled: boolean }) {
-  return (
-    <>
-      {remaining.map((role, i) => (
-        <article key={role.organization} className="showcase">
-          <RoleIllustration teaching={role.organization === "Penn CIS"} enabled={enabled} />
-          <div className="intro wrap">
-            <div className="chapter" style={{ containerType: "inline-size" }}>
-              <Byline index={experienceStories.length + i} label={role.organization} />
-              <h2 style={{ fontSize: "min(10cqi, 4.75rem)", marginBlock: ".42em", textWrap: "balance" }}>{role.role}</h2>
-              <p>{role.summary}</p>
-              <a className="story-link" href="#roles">View all roles <ArrowDownRight size={19} /></a>
-            </div>
-          </div>
-        </article>
-      ))}
-      <RoleList />
-    </>
-  )
-}
-
-function RoleList() {
+export function RoleList() {
   return (
     <section id="roles" tabIndex={-1} className="wrap section split">
       <div className="experience-title">

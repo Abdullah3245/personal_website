@@ -34,7 +34,7 @@ const instruments = {
   summary: "Glare and overlapping instruments confused our first model in the operating room. Working with clinicians, we rebuilt the training set and reached over 90% accuracy across 75 tool classes.",
   paragraphs: [
     "Our team of ten worked with Penn Medicine surgeons and nurses to identify and count instruments in real time. I compared the public training images with operating room footage to see how glare, motion blur and overlapping tools affected the model.",
-    "We curated and annotated 1,500+ images with clinicians. I retrained convolutional networks and vision transformers, and added a verification step that combines segmentation, classification and retrieval before displaying a count.",
+    "We curated and annotated 1,500+ images with clinicians. I retrained convolutional networks and vision transformers, and added a verification step that combines segmentation, classification and retrieval before displaying a count. The project concluded in May 2026.",
   ],
   tools: ["PyTorch", "Computer vision", "ViT", "SAM", "RAG"],
   links: { PennAdapt: "https://www.pennadapt.com" },
@@ -64,7 +64,7 @@ const septa = {
 } satisfies Story
 
 export const transit = {
-  organization: "AWS + SEPTA", role: "Solutions Architect Engineer",
+  organization: "AWS + SEPTA", role: "Project Lead, Senior Design",
   period: "Aug 2026 – Present",
   summary: septa.summary,
   url: "#transit",
@@ -87,7 +87,7 @@ const founding = {
 const vision = {
   organization: "PennAdapt", role: "Machine Learning Engineer",
   period: "Sep 2024 – Present",
-  summary: "I work with Penn Medicine clinicians to identify and count surgical instruments in real time.",
+  summary: "I worked with Penn Medicine clinicians to identify and count surgical instruments in real time. The project concluded in May 2026, and I’m still part of the club.",
   url: instruments.links.PennAdapt,
 }
 
@@ -107,9 +107,9 @@ const hospital = {
 
 export const roles = [transit, teaching, founding, vision, lab, hospital]
 
-// Each particle chapter pairs a case study with the role behind it.
+// The first particle chapters pair a case study with the role behind it.
 export const experienceStories = [
-  { ...septa, label: transit.organization, title: transit.role, role: transit },
+  { ...septa, label: transit.organization, role: transit },
   { ...bias, role: founding },
   { ...instruments, role: vision },
   { ...mobility, role: lab },
@@ -159,8 +159,8 @@ export const projects: Story[] = [
   },
   {
     title: "Steam data analysis", label: "AI & data",
-    summary: "An analysis of more than 110,000 games to explore what predicts a game’s success.",
-    paragraphs: ["I cleaned and visualized the Steam data and compared random forests, XGBoost and LightGBM to predict outcomes."],
+    summary: "An analysis of 97,000+ games to explore what predicts a game’s success.",
+    paragraphs: ["Our team of three cleaned and visualized the Steam data and compared random forests, XGBoost and LightGBM to predict outcomes."],
     tools: ["Python", "pandas", "scikit-learn", "SciPy", "Matplotlib"],
     links: { "View code": "https://github.com/Abdullah3245/Steam_Data_Analysis", "Notebook": "https://colab.research.google.com/drive/1hapeUwkCeNfUn-uXfLU99tli3u7seR_M?usp=sharing" },
   },
@@ -172,9 +172,9 @@ export const projects: Story[] = [
   },
   {
     title: "AlumniConnectAI", label: "Web",
-    summary: "A Chrome extension for finding alumni and identifying relevant people to connect with on LinkedIn.",
-    paragraphs: ["The extension pairs alumni profile data with a matching system and integrates Stripe for premium features."],
-    tools: ["React", "Vite", "Chrome Extensions", "Stripe"],
+    summary: "A Chrome extension that helps Penn students write better cold emails to alumni.",
+    paragraphs: ["Our team of four built it. I wrote the scraper that collects an alum’s details from the Penn directory. The extension combines them with your résumé to generate a tailored prompt for the email."],
+    tools: ["React", "Vite", "Chrome Extensions"],
     links: { "Visit project": "https://alumniconnectai.lovable.app/", "View code": "https://github.com/Abdullah3245/AlumniConnectAI" },
   },
 ]
